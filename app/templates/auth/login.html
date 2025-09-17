@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% set title='Login' %}
+{% set body_class='bg-user' %}
+{% block content %}
+<div class="card glass">
+  <h2>Welcome back</h2>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flashes">
+        {% for category, message in messages %}<li class="{{ category }}">{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+  <form method="post" class="form">
+    <label>Username<input name="username" required></label>
+    <label>Password<input name="password" type="password" required></label>
+    <button class="btn">Login</button>
+  </form>
+</div>
+{% endblock %}

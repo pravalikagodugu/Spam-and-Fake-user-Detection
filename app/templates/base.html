@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or 'Spam & Fake User Detection' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script>
+    // small helper
+    function postJSON(url, data, onOk, onErr){
+      fetch(url, {method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}, body: new FormData(Object.entries(data).reduce((f,[k,v])=>{f.append(k,v);return f;}, new FormData()))})
+      .then(r=>r.json()).then(j=>{ if(j.ok){ onOk && onOk(j) } else { onErr && onErr(j) } })
+      .catch(e=>{ alert('Error: '+e); });
+    }
+  </script>
+</head>
+<body class="{{ body_class or '' }}">
+  <nav class="navbar">
+    <div class="brand">🛡️ Anti-Spam Suite</div>
+    <div class="nav-links">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.user_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('admin.dashboard') }}">Admin</a>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">Logout</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn">Register</a>
+      {% endif %}
+    </div>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>Built for your diagrams-driven spec.</p>
+  </footer>
+</body>
+</html>

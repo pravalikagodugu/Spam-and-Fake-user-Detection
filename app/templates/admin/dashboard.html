@@ -1,0 +1,60 @@
+{% extends 'base.html' %} {% set title='Admin Dashboard' %} {% set
+body_class='bg-user' %} {% block content %}
+<div class="grid">
+  <div class="card hover">
+    <h3>Overview</h3>
+    <p><strong>Total Users:</strong> {{ users_count }}</p>
+    <p><strong>Total Logins:</strong> {{ logins }}</p>
+    <h4>Recent Activity</h4>
+    <ul class="log">
+      {% for l in logs %}
+      <li>
+        <span class="time"
+          >{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span
+        >
+        <span class="user">{{ l.username or 'system' }}</span> — {{ l.action }}
+        <em>{{ l.details }}</em>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="card hover">
+    <h3>Spam Detection</h3>
+    <p>Train and auto-select the highest accuracy model.</p>
+    <label>Admin password<input type="password" id="ap1" /></label>
+    <button class="btn" onclick="trainSpam()">Train Spam Model</button>
+    <div id="train-spam-result" class="result"></div>
+  </div>
+  <div class="card hover">
+    <h3>Fake User Identification</h3>
+    <p>Train and auto-select the highest accuracy model.</p>
+    <label>Admin password<input type="password" id="ap2" /></label>
+    <button class="btn" onclick="trainFake()">Train Fake Model</button>
+    <div id="train-fake-result" class="result"></div>
+  </div>
+</div>
+<script>
+  function trainSpam() {
+    const fd = new FormData();
+    fd.append("admin_password", document.getElementById("ap1").value);
+    fetch("/admin/train/spam", { method: "POST", body: fd })
+      .then((r) => r.json())
+      .then((j) => {
+        document.getElementById("train-spam-result").innerHTML = j.ok
+          ? `<div class='badge'>${j.model}</div> <div class='meta'>Accuracy: ${j.accuracy}</div>`
+          : `<div class='error'>${j.error}</div>`;
+      });
+  }
+  function trainFake() {
+    const fd = new FormData();
+    fd.append("admin_password", document.getElementById("ap2").value);
+    fetch("/admin/train/fake", { method: "POST", body: fd })
+      .then((r) => r.json())
+      .then((j) => {
+        document.getElementById("train-fake-result").innerHTML = j.ok
+          ? `<div class='badge'>${j.model}</div> <div class='meta'>Accuracy: ${j.accuracy}</div>`
+          : `<div class='error'>${j.error}</div>`;
+      });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% set title='Welcome' %}
+{% set body_class='bg-user' %}
+{% block content %}
+<section class="hero">
+  <h1>Spam & Fake User Detection</h1>
+  <p class="muted">Register or log in to start predicting.</p>
+  <div class="cta">
+    <a class="btn" href="{{ url_for('auth.register') }}">Get Started</a>
+    <a class="btn btn-outline" href="{{ url_for('auth.login') }}">I already have an account</a>
+  </div>
+</section>
+{% endblock %}

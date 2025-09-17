@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% set title='User Dashboard' %}
+{% set body_class='bg-user' %}
+{% block content %}
+<div class="grid">
+  <div class="card hover">
+    <h2>Spam Detection</h2>
+    <p>Enter a message to classify as Spam / Not Spam.</p>
+    <textarea id="msg" placeholder="Type your message..."></textarea>
+    <button class="btn" onclick="predictSpam()">Predict</button>
+    <div id="spam-result" class="result"></div>
+  </div>
+  <div class="card hover">
+    <h2>Fake User Identification</h2>
+    <p>Upload CSV file with columns  :  followers_count  ,  friends_count  ,  statuses_count  ,  favourites_count  ,  verified  ,  listed_count  ,  account_age_days  </p>
+    <input type="file" id="fakecsv" accept=".csv">
+    <button class="btn" onclick="predictFakeCSV()">Predict Batch</button>
+    <hr/>
+    <p>Or Enter single values:</p>
+    <div class="grid-2">
+      {% for f in ['followers_count','friends_count','statuses_count','favourites_count','verified','listed_count','account_age_days'] %}
+        <label>{{ f }}<input type="number" id="f_{{ f }}" value="0"></label>
+      {% endfor %}
+    </div>
+    <button class="btn" onclick="predictFakeSingle()">Predict Single</button>
+    <div id="fake-result" class="result"></div>
+  </div>
+</div>
+<script>
+function predictSpam(){
+  const fd = new FormData();
+  fd.append('message', document.getElementById('msg').value);
+  fetch('/predict/spam', {method:'POST', body:fd}).then(r=>r.json()).then(j=>{
+    document.getElementById('spam-result').innerHTML = j.ok ? 
+      `<div class='badge'>${j.label}</div><div class='meta'>Model: ${j.model} | Acc: ${j.accuracy}</div>` : `<div class='error'>${j.error}</div>`
+  });
+}
+function predictFakeCSV(){
+  const fd = new FormData();
+  fd.append('file', document.getElementById('fakecsv').files[0]);
+  fetch('/predict/fake', {method:'POST', body:fd}).then(r=>r.json()).then(j=>{
+    document.getElementById('fake-result').innerHTML = j.ok ? 
+      `<div class='badge'>Batch predictions: ${j.predictions.slice(0,10).join(', ')}${j.predictions.length>10?'...':''}</div><div class='meta'>Model: ${j.model} | Acc: ${j.accuracy}</div>` : `<div class='error'>${j.error}</div>`
+  });
+}
+function predictFakeSingle(){
+  const fd = new FormData();
+  const fields = ['followers_count','friends_count','statuses_count','favourites_count','verified','listed_count','account_age_days'];
+  fields.forEach(k => fd.append(k, document.getElementById('f_'+k).value));
+  fetch('/predict/fake', {method:'POST', body:fd}).then(r=>r.json()).then(j=>{
+    document.getElementById('fake-result').innerHTML = j.ok ? 
+      `<div class='badge'>${j.label}</div><div class='meta'>Model: ${j.model} | Acc: ${j.accuracy}</div>` : `<div class='error'>${j.error}</div>`
+  });
+}
+</script>
+{% endblock %}
